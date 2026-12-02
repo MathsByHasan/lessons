@@ -3,7 +3,7 @@
 (function(){
   var KEY='mbh-lesson-settings', S={ov:'none',lm:false};
   try{ var j=JSON.parse(localStorage.getItem(KEY)||'{}'); if(j&&typeof j==='object'){ S.ov=j.ov||'none'; S.lm=!!j.lm; } }catch(e){}
-  try{ if(!localStorage.getItem(KEY) && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) S.lm=true; }catch(e){}
+  /* movement is ON unless the student presses Less motion (2 Dec 2026: the Windows 'reduce animations' setting is often on in college and switched every move off) */
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
   var COL={none:'',cream:'#FFF3C4',yellow:'#FFF176',blue:'#BBDEFB',green:'#C8E6C9',pink:'#F8BBD0'};
   var NAME={none:'None',cream:'Cream',yellow:'Yellow',blue:'Blue',green:'Green',pink:'Pink'};
