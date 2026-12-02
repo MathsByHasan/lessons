@@ -96,12 +96,20 @@
   var stage=document.getElementById('stage'), spacer=document.createElement('div'); spacer.style.cssText='position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none'; document.body.appendChild(spacer);
   var applying=false;
   function applyZoom(){ if(!stage||applying) return; applying=true; var W=stage.offsetWidth,H=stage.offsetHeight; var s=Math.min(innerWidth/W,innerHeight/H), z=S.zm/100;
-    if(z<=1){ document.documentElement.style.overflow=''; document.body.style.overflow=''; spacer.style.width='1px'; spacer.style.height='1px'; stage.style.transform='scale('+s+')'; stage.style.left=((innerWidth-W*s)/2)+'px'; stage.style.top=((innerHeight-H*s)/2)+'px'; }
-    else { var k=s*z; document.documentElement.style.overflow='auto'; document.body.style.overflow='auto'; stage.style.transform='scale('+k+')'; stage.style.left=Math.max(0,(innerWidth-W*k)/2)+'px'; stage.style.top='0px'; spacer.style.width=(W*k)+'px'; spacer.style.height=(H*k+60)+'px'; }
+    if(z<=1){ document.documentElement.style.overflow=''; document.body.style.overflow=''; document.body.classList.remove('mbh-zoomed'); spacer.style.width='1px'; spacer.style.height='1px'; stage.style.transform='scale('+s+')'; stage.style.left=((innerWidth-W*s)/2)+'px'; stage.style.top=((innerHeight-H*s)/2)+'px'; }
+    else { var k=s*z; document.documentElement.style.overflow='auto'; document.body.style.overflow='visible'; document.body.classList.add('mbh-zoomed'); stage.style.transform='scale('+k+')'; stage.style.left=Math.max(0,(innerWidth-W*k)/2)+'px'; stage.style.top='0px'; spacer.style.width=(W*k)+'px'; spacer.style.height=(H*k+60)+'px'; }
     applying=false; }
   if(stage) new MutationObserver(function(){ if(!applying&&S.zm!==100) setTimeout(applyZoom,0); }).observe(stage,{attributes:true,attributeFilter:['style']});
   addEventListener('resize',function(){ setTimeout(applyZoom,0); });
   [].forEach.call(pan.querySelectorAll('[data-zm]'),function(b){ b.addEventListener('click',function(){ S.zm=+b.getAttribute('data-zm'); save(); paint(); applyZoom(); }); });
+  /* when the slide is bigger: hold and drag (mouse or finger) to move around it; a short click still moves the lesson on */
+  var drag=null, dragged=false, sc=function(){ return document.scrollingElement||document.documentElement; };
+  document.addEventListener('pointerdown',function(e){ if(S.zm===100||e.button!==0||e.target.closest('#mbhPan,#mbhBtn,#mbhPause,#bar')) return; drag={x:e.clientX,y:e.clientY,l:sc().scrollLeft,t:sc().scrollTop}; dragged=false; },true);
+  document.addEventListener('pointermove',function(e){ if(!drag) return; var dx=e.clientX-drag.x, dy=e.clientY-drag.y; if(!dragged&&Math.abs(dx)+Math.abs(dy)>8){ dragged=true; document.body.style.cursor='grabbing'; } if(dragged){ sc().scrollLeft=drag.l-dx; sc().scrollTop=drag.t-dy; e.preventDefault(); } },true);
+  document.addEventListener('pointerup',function(){ if(drag){ drag=null; document.body.style.cursor=''; } },true);
+  document.addEventListener('dragstart',function(e){ if(S.zm!==100) e.preventDefault(); },true);   /* stop the browser dragging a picture instead of the page */
+  document.addEventListener('click',function(e){ if(dragged){ dragged=false; e.stopPropagation(); e.preventDefault(); } },true);
+  css.textContent+='html.mbh-zoomed,body.mbh-zoomed{touch-action:pan-x pan-y}body.mbh-zoomed img{-webkit-user-drag:none;user-select:none}';
 
   /* ---- READ THE MATHS ONE PART AT A TIME: tap a line; each number, sign and word is read and lit up in turn ---- */
   var RM=false, rmBusy=null;
