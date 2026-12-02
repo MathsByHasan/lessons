@@ -1,8 +1,8 @@
 /* MathsByHasan lesson settings (2 Dec 2026). One shared file for every lesson page.
    Colour overlay, read the slide aloud (British voice), less motion. Choices are kept on this device only. */
 (function(){
-  var KEY='mbh-lesson-settings', S={ov:'none',lm:false};
-  try{ var j=JSON.parse(localStorage.getItem(KEY)||'{}'); if(j&&typeof j==='object'){ S.ov=j.ov||'none'; S.lm=!!j.lm; } }catch(e){}
+  var KEY='mbh-lesson-settings', S={ov:'none',lm:false,bw:false};
+  try{ var j=JSON.parse(localStorage.getItem(KEY)||'{}'); if(j&&typeof j==='object'){ S.ov=j.ov||'none'; S.lm=!!j.lm; S.bw=!!j.bw; } }catch(e){}
   /* movement is ON unless the student presses Less motion (2 Dec 2026: the Windows 'reduce animations' setting is often on in college and switched every move off) */
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
   var COL={none:'',cream:'#FFF3C4',yellow:'#FFF176',blue:'#BBDEFB',green:'#C8E6C9',pink:'#F8BBD0'};
@@ -11,6 +11,7 @@
   css.textContent=
    '#mbhOv{position:fixed;inset:0;pointer-events:none;mix-blend-mode:multiply;z-index:50}'+
    'body.mbh-lm .el{transition:none!important}'+
+   'body.mbh-bw #stage{filter:grayscale(1) contrast(1.15)}'+
    '#mbhBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:6px;z-index:60;font:600 15px Carlito,Calibri,sans-serif;background:#1F4E9A;color:#fff;border:0;border-radius:18px;padding:6px 14px;cursor:pointer;opacity:.85}'+
    '#mbhBtn:focus-visible,#mbhPan button:focus-visible{outline:3px solid #FFB300;outline-offset:2px}'+
    '#mbhPan{position:fixed;left:50%;transform:translateX(-50%);bottom:48px;z-index:61;background:#fff;border:2px solid #1F4E9A;border-radius:12px;padding:12px 14px;font:16px Carlito,Calibri,sans-serif;color:#1a1a1a;box-shadow:0 4px 18px rgba(0,0,0,.25);display:none;max-width:92vw}'+
@@ -26,6 +27,7 @@
   var h='<h2>Lesson settings</h2><div class="row"><div class="lab">Colour overlay</div>';
   for(var k in COL) h+='<button type="button" data-ov="'+k+'"><span class="sw" style="background:'+(COL[k]||'#fff')+'"></span>'+NAME[k]+'</button>';
   h+='</div><div class="row"><div class="lab">Read aloud</div><button type="button" id="mbhRead">🔊 Read this slide</button><button type="button" id="mbhStop">⏹ Stop</button></div>';
+  h+='<div class="row"><div class="lab">Black and white</div><button type="button" id="mbhBw">Black and white</button></div>';
   h+='<div class="row"><div class="lab">Movement</div><button type="button" id="mbhLm">Less motion</button></div>';
   h+='<div style="text-align:right"><button type="button" id="mbhClose">Close</button></div>';
   pan.innerHTML=h; document.body.appendChild(btn); document.body.appendChild(pan);
@@ -36,6 +38,7 @@
     ov.style.background=COL[S.ov]||''; ov.style.display=S.ov==='none'?'none':'block';
     [].forEach.call(pan.querySelectorAll('[data-ov]'),function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-ov')===S.ov?'true':'false'); });
     document.body.classList.toggle('mbh-lm',S.lm); window.__fast=S.lm;
+    document.body.classList.toggle('mbh-bw',S.bw); var bw=document.getElementById('mbhBw'); bw.setAttribute('aria-pressed',S.bw?'true':'false'); bw.textContent=S.bw?'Black and white: ON':'Black and white: OFF';
     var lm=document.getElementById('mbhLm'); lm.setAttribute('aria-pressed',S.lm?'true':'false'); lm.textContent=S.lm?'Less motion: ON':'Less motion: OFF';
   }
   function open(o){ pan.style.display=o?'block':'none'; btn.setAttribute('aria-expanded',o?'true':'false'); if(o){ var f=pan.querySelector('button'); if(f) f.focus(); } }
@@ -43,6 +46,7 @@
   document.getElementById('mbhClose').addEventListener('click',function(){ open(false); btn.focus(); });
   pan.addEventListener('keydown',function(e){ if(e.key==='Escape'){ open(false); btn.focus(); } });
   [].forEach.call(pan.querySelectorAll('[data-ov]'),function(b){ b.addEventListener('click',function(){ S.ov=b.getAttribute('data-ov'); save(); paint(); }); });
+  document.getElementById('mbhBw').addEventListener('click',function(){ S.bw=!S.bw; save(); paint(); });
   document.getElementById('mbhLm').addEventListener('click',function(){ S.lm=!S.lm; save(); paint(); });
   function say(t){ return t.replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/=/g,' equals ').replace(/°/g,' degrees ').replace(/→/g,' goes to ').replace(/²/g,' squared ').replace(/³/g,' cubed ').replace(/[✓✔]/g,' correct ').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,' ').replace(/\s+/g,' ').trim(); }
   function visibleText(){
