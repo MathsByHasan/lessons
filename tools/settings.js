@@ -1,4 +1,4 @@
-/* MathsByLesson settings (2 Dec 2026). One shared file for every lesson page.
+/* MathsByHasan lesson settings (2 Dec 2026). One shared file for every lesson page.
    Colour overlay, read the slide aloud (British voice), less motion. Choices are kept on this device only. */
 (function(){
   var KEY='mbh-lesson-settings', S={ov:'none',lm:false,bw:false,zm:100};
