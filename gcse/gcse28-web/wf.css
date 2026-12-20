@@ -1,0 +1,237 @@
+/* webfirst/runtime/wf.css (20 Dec 2026, web-first trial): the look of a web-first lesson.
+   Why: text lives in real boxes that grow with their words (no fixed 1280 x 720 stage), so it cannot run out of its box,
+   and the same page works on a phone (one column, no sideways scroll) and on the class board (two columns, big text).
+   Brand: navy #1B2A4A, sky #74B0FF, teal #14BBA6, coral #FF845E. Step colours = the kit's 5 step colours (LK1). */
+:root { --navy:#1B2A4A; --sky:#74B0FF; --teal:#14BBA6; --coral:#FF845E; --slate:#475569; --light:#F8FAFC; --ink:#111827;
+  --c0:#1F6FD0; --c1:#D97706; --c2:#2E8B57; --c3:#8E44AD; --c4:#C0392B; --c0b:#E3EEFB; --c1b:#FDF0DC; --c2b:#E2F3E9; --c3b:#F1E6F7; --c4b:#F9E3E0; }
+html { font-size: clamp(16px, 0.55vw + 11px, 24px); -webkit-text-size-adjust: 100%; }
+body.big { font-size: 125%; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Atkinson Hyperlegible", "Segoe UI", Calibri, Carlito, system-ui, sans-serif; color: var(--ink); background: var(--light); line-height: 1.35; overflow-x: hidden; }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 8px; top: 8px; background: #fff; padding: 8px; z-index: 99; }
+#top { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; padding: .35rem .8rem; background: var(--navy); color: #fff; }
+#top .brand { font-weight: 700; color: var(--sky); } #top .ttl { flex: 1 1 12rem; font-size: .9rem; min-width: 0; }
+#top .set { display: flex; gap: .4rem; flex-wrap: wrap; }
+button { font: inherit; cursor: pointer; min-height: 44px; min-width: 44px; border-radius: .5rem; border: 2px solid var(--navy); background: #fff; color: var(--navy); padding: .2rem .7rem; }
+#top button { border-color: var(--sky); background: transparent; color: #fff; font-size: .9rem; } #top button[aria-pressed="true"] { background: var(--sky); color: var(--navy); }
+button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+main { max-width: 1700px; margin: 0 auto; padding: .6rem clamp(.6rem, 2vw, 2rem) 6rem; }
+.scr[hidden] { display: none !important; }
+.st h2 { margin: .2rem 0; font-size: 1.7rem; color: var(--navy); } .st .sub { margin: 0 0 .5rem; font-size: 1.1rem; color: var(--slate); }
+p, li, td, th, summary, button { text-wrap: pretty; } h1, h2, .qbar p, .hero p, .st .sub, .qt, .stmt, .bigq, .answer, .check, .slip { text-wrap: balance; }
+p, li { font-size: 1.15rem; overflow-wrap: break-word; } p { margin: .35rem 0; }
+.off { visibility: hidden; }
+.in { animation: rise .45s ease-out; } body.lm .in { animation: fade .2s linear; }
+@keyframes rise { from { opacity: 0; transform: translateY(.6rem); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+/* title screen */
+.hero { text-align: center; padding: 12vh 1rem; } .hero .brand { color: var(--teal); font-weight: 700; font-size: 1.4rem; }
+.hero h1 { font-size: 2.6rem; color: var(--navy); margin: .3rem 0; } .hero .sub { font-size: 1.5rem; color: var(--slate); } .hero .go { margin-top: 2rem; }
+kbd { border: 1px solid #999; border-bottom-width: 3px; border-radius: .3rem; padding: 0 .35rem; background: #fff; font-family: inherit; font-size: .95em; }
+/* question bar, two columns */
+.qbar { background: #FFF8E1; border: 3px solid var(--navy); border-radius: .7rem; padding: .4rem .9rem; margin: .3rem 0 .6rem; }
+.qbar p { font-size: 1.35rem; font-weight: 700; margin: .2rem 0; } .qbar .story { font-weight: 400; }
+mark { border-radius: .25rem; padding: 0 .15rem; } mark.c0 { background: var(--c0b); box-shadow: inset 0 -3px var(--c0); } mark.c1 { background: var(--c1b); box-shadow: inset 0 -3px var(--c1); }
+mark.c2 { background: var(--c2b); box-shadow: inset 0 -3px var(--c2); } mark.c3 { background: var(--c3b); box-shadow: inset 0 -3px var(--c3); } mark.c4 { background: var(--c4b); box-shadow: inset 0 -3px var(--c4); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (min-width: 900px) { body:not(.board) .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); } }
+@media (min-width: 1150px) { body:not(.board) .two.many { grid-template-columns: minmax(0, .62fr) minmax(0, 1.6fr); } body:not(.board) .two.many ol.steps { grid-template-columns: 1fr 1fr; } body:not(.board) .two.many .step .work { font-size: 1.2rem; } }
+.picwrap { position: relative; width: 100%; max-width: 46rem; margin: 0 auto; text-align: center; border: 3px solid var(--c0); border-radius: .7rem; background: #fff; padding: .4rem; }
+.pi { position: relative; display: inline-block; max-width: 100%; vertical-align: top; } .pi > .pic { display: block; max-width: 100%; width: auto; height: auto; max-height: max(14rem, calc(100vh - 19rem)); }
+.pi .ov { position: absolute; pointer-events: none; } /* overlays: % of the picture itself */
+.pi svg.mot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+img.pic { max-width: 100%; height: auto; } img.icon { width: 3.2rem; height: 3.2rem; }
+/* LK1 explanation layout */
+.guess { background: var(--coral); color: var(--navy); font-weight: 700; border-radius: 2rem; padding: .3rem 1rem; display: inline-block; }
+ol.steps { list-style: none; margin: .3rem 0; padding: 0; display: grid; gap: .4rem; }
+.step { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: .5rem; align-items: start; border-radius: .6rem; padding: .35rem .6rem; border: 3px solid; }
+.step .num { width: 2rem; height: 2rem; border-radius: 50%; color: #fff; display: grid; place-items: center; font-weight: 700; }
+.step p { margin: .1rem 0; } .step .how { font-weight: 700; } .step .work { font-size: 1.3rem; }
+.step.c0 { border-color: var(--c0); background: var(--c0b); } .step.c0 .num { background: var(--c0); }
+.step.c1 { border-color: var(--c1); background: var(--c1b); } .step.c1 .num { background: var(--c1); }
+.step.c2 { border-color: var(--c2); background: var(--c2b); } .step.c2 .num { background: var(--c2); }
+.step.c3 { border-color: var(--c3); background: var(--c3b); } .step.c3 .num { background: var(--c3); }
+.step.c4 { border-color: var(--c4); background: var(--c4b); } .step.c4 .num { background: var(--c4); }
+.res { color: var(--navy); white-space: nowrap; } .mark { background: var(--navy); color: #fff; border-radius: .3rem; padding: 0 .35rem; font-size: .95rem; margin-left: .3rem; }
+.keys { font-size: 1.1rem; } .keys .scr { background: #DDE8D5; border: 2px solid #555; border-radius: .3rem; padding: 0 .5rem; font-family: ui-monospace, monospace; }
+.answer { background: #2E8B57; color: #fff; font-weight: 700; font-size: 1.4rem; border-radius: .6rem; padding: .35rem .8rem; }
+.check { border-left: 6px solid var(--navy); background: #fff; padding: .3rem .7rem; font-weight: 700; }
+.slip { background: #C00000; color: #fff; border: 3px solid #C00000; border-radius: .6rem; padding: .3rem .7rem; } /* r1 (teaching T8): her red bar, white words */
+.turn { border: 3px dashed var(--c1); border-radius: .7rem; padding: .4rem .8rem; background: #fff; margin-top: .5rem; }
+.tryrow { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+input.ans, input.mk { font: inherit; font-size: 1.2rem; min-height: 44px; padding: .2rem .5rem; border: 2px solid var(--slate); border-radius: .4rem; width: min(16rem, 100%); }
+input.mk { width: 5rem; }
+.fb { min-height: 1.4em; font-weight: 700; } .fb.ok { color: #1E7B46; } .fb.no { color: #B00020; }
+.tans { color: #1E7B46; font-weight: 700; }
+.tag { display: inline-block; border-radius: .4rem; padding: .05rem .5rem; font-weight: 700; font-size: 1rem; border: 2px solid var(--navy); background: #fff; }
+.tag.calc { background: #E3EEFB; } .tag.nocalc { background: #FFF3E0; } .tags { margin: .2rem 0; }
+/* stacked fraction (LK9) and column vector (LK4) */
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 .15em; line-height: 1.1; }
+.fr > span:first-child { border-bottom: 2px solid currentColor; padding: 0 .15em; }
+.vec { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; padding: 0 .35em; margin: 0 .15em; border-left: 2px solid; border-right: 2px solid; border-radius: .6em; line-height: 1.15; }
+/* lists, cards, tables */
+ul.obj { padding-left: 1.3rem; } ul.obj li { margin: .3rem 0; font-size: 1.3rem; }
+.why { font-size: 1.2rem; color: var(--slate); }
+ol.starter { list-style: decimal; padding-left: 2rem; display: grid; gap: .3rem 2rem; }
+@media (min-width: 900px) { body:not(.board) .grid2 { grid-template-columns: 1fr 1fr; } }
+ol.starter li { display: flex; flex-wrap: wrap; gap: .3rem .8rem; align-items: center; } ol.starter .q { flex: 1 1 14rem; } ol.starter .a { font-weight: 700; color: #1E7B46; }
+ol.starter input.ans { width: 9rem; }
+ul.facts { list-style: none; padding: 0; display: grid; gap: .4rem; }
+ul.facts li { display: grid; grid-template-columns: minmax(8rem, 1.1fr) minmax(8rem, 1.2fr) minmax(8rem, 1fr); gap: .6rem; background: #fff; border: 2px solid var(--c0); border-radius: .6rem; padding: .35rem .7rem; align-items: center; }
+@media (max-width: 700px) { body:not(.board) ul.facts li { grid-template-columns: 1fr; } }
+.facts .lab { font-weight: 700; } .facts .fa { font-weight: 700; color: #1E7B46; font-size: 1.25rem; }
+.cards { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
+.card { background: #fff; border: 3px solid var(--c0); border-radius: .8rem; padding: .6rem .8rem; min-width: 0; }
+.fcard { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: .7rem; align-items: start; } .fcard .ic { padding-top: .3rem; } .fcard p { margin: .15rem 0; } .fcard .fh, .fh { font-weight: 700; color: var(--navy); } .fcard .ff { font-size: 1.3rem; font-weight: 700; }
+.shape { display: block; width: 3.2rem; height: 2.4rem; background: #9CC9EC; border: 3px solid #1F4E79; }
+.shape.circ { border-radius: 50%; width: 2.6rem; height: 2.6rem; } .shape.para { transform: skewX(-20deg); } .shape.tri { clip-path: polygon(50% 0, 100% 100%, 0 100%); border: 0; } .shape.trap { clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); border: 0; }
+.stmt { font-weight: 700; font-size: 1.25rem; } .rev { font-weight: 700; color: #1E7B46; }
+.tfb { display: flex; gap: .5rem; }
+ol.opts { list-style: none; padding: 0; display: grid; gap: .5rem; } ol.opts .opt { width: 100%; text-align: left; font-size: 1.25rem; }
+ol.opts.mini .opt { font-size: 1.15rem; }
+.opt.picked.ok, .tf.picked.ok { background: #DFF3E6; border-color: #1E7B46; } .opt.picked.no, .tf.picked.no { background: #FDECEA; border-color: #B00020; }
+.bigq { font-size: 1.5rem; font-weight: 700; }
+.bq { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); align-items: start; }
+.qcard .qhead { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; } .qcard .bpic { display: block; height: 12rem; width: auto; max-width: 100%; object-fit: contain; margin: .3rem auto; }
+.qcard .qt { font-size: 1.2rem; } .qcard .mk { color: var(--slate); }
+details { margin: .3rem 0; } summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.tbl { border-collapse: collapse; margin: .4rem 0; background: #fff; max-width: 100%; } .tbl th, .tbl td { border: 2px solid var(--navy); padding: .25rem .6rem; font-size: 1.2rem; text-align: center; }
+.tbl thead th { background: var(--navy); color: #fff; } .words th, .words td { text-align: left; } .mymarks td, .mymarks th { text-align: left; } .tot th, .tot td { font-weight: 700; background: #E2F3E9; }
+.tools { margin: .3rem 0; display: flex; gap: .6rem; flex-wrap: wrap; } .tools.big button { font-size: 1.5rem; padding: .6rem 1.4rem; }
+.who .emo { font-size: 2.2rem; margin: 0; } .team .pts { font-size: 2.6rem; font-weight: 700; margin: .2rem 0; }
+.menu .go { display: flex; flex-direction: column; text-align: left; gap: .2rem; }
+.mymark { font-size: 1.3rem; }
+/* controls: one set (LK11) */
+#ctl { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; align-items: center; gap: .8rem; padding: .4rem; background: rgba(27,42,74,.95); }
+#ctl button { min-width: 7rem; font-weight: 700; } #where { color: #fff; min-width: 7rem; text-align: center; font-size: 1rem; }
+.flyer { position: fixed; z-index: 50; pointer-events: none; color: #C00000; font-weight: 700; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 6px #fff; }
+@media (max-width: 640px) { table.words, table.words tbody, table.words tr, table.words th, table.words td { display: block; width: 100%; } table.words thead { display: none; }
+  table.words tr { border: 2px solid var(--navy); border-radius: .5rem; margin: .4rem 0; } table.words th, table.words td { border: 0; padding: .15rem .6rem; } }
+.tbl { display: block; overflow-x: auto; } table.tbl { display: table; } @media (max-width: 640px) { .left .tbl, .qcard .tbl { display: block; overflow-x: auto; } }
+@media print { #top, #ctl { display: none; } .scr[hidden] { display: block !important; } .off { visibility: visible; } }
+
+/* ---------- r1 fixes (judges 20 Dec, web-first trial) ---------- */
+/* compact steps: name and working on ONE line when there is room, so 11 steps fit a class board (final look 2) */
+.step { padding: .2rem .55rem; gap: .45rem; grid-template-columns: 1.9rem minmax(0, 1fr); align-items: center; }
+.step .num { width: 1.8rem; height: 1.8rem; }
+.step .sb { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1.1rem; row-gap: 0; }
+.step .sb p { margin: 0; } .step .work { font-size: 1.2rem; }
+ol.steps { gap: .3rem; }
+@media (min-width: 1150px) { body:not(.board) .two.many ol.steps { grid-template-columns: 1fr; } }
+/* solutions: steps LEFT, picture top RIGHT (teaching T9) */
+@media (min-width: 900px) { body:not(.board) .two.sol { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } }
+/* question numbers light in their step's colour on the step's own click (LK1, teaching T4) */
+mark.hx { background: none; box-shadow: none; transition: background .4s; } mark.hx.lit.c0 { background: var(--c0b); box-shadow: inset 0 -3px var(--c0); }
+mark.hx.lit.c1 { background: var(--c1b); box-shadow: inset 0 -3px var(--c1); } mark.hx.lit.c2 { background: var(--c2b); box-shadow: inset 0 -3px var(--c2); }
+mark.hx.lit.c3 { background: var(--c3b); box-shadow: inset 0 -3px var(--c3); } mark.hx.lit.c4 { background: var(--c4b); box-shadow: inset 0 -3px var(--c4); }
+.mline { margin-left: 1.2rem; font-weight: 700; white-space: nowrap; }
+.pi .mvo { transform-origin: 50% 50%; }
+/* boards: one full-width row per question; Hint, Answer, Solve on the top line (layout BD7); bigger pictures (final look 4) */
+.bq { grid-template-columns: minmax(0, 1fr); }
+.qcard .qhead .qbtns { margin-left: auto; display: flex; gap: .4rem; flex-wrap: wrap; }
+.qcard .qbtns button { padding: .25rem .7rem; }
+.qcard .qbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; align-items: start; }
+@media (min-width: 900px) { body:not(.board) .qcard.haspic .qbody { grid-template-columns: minmax(0, 1fr) minmax(0, auto); } }
+.qcard .qpic { text-align: center; } .qcard .bpic { height: auto; max-height: max(11rem, min(24rem, calc((100vh - 20rem) / var(--nq, 2)))); max-width: min(100%, 36rem); margin: 0 auto; }
+.pop { background: #FFF8E1; border-left: 5px solid var(--coral); padding: .3rem .6rem; border-radius: .3rem; }
+/* LEFT / RIGHT formula screens: two real columns with their names (final look 5) */
+.lr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; } @media (min-width: 760px) { body:not(.board) .lr { grid-template-columns: 1fr 1fr; } }
+.lr .cards { grid-template-columns: minmax(0, 1fr); } .colh { margin: .2rem 0 .4rem; font-size: 1.3rem; color: var(--navy); text-transform: capitalize; }
+/* settings panel, overlay, black and white (layout WB2) */
+#setp { position: fixed; top: 3.6rem; right: .6rem; z-index: 40; background: #fff; color: var(--navy); border: 3px solid var(--navy); border-radius: .7rem; padding: .6rem .9rem; box-shadow: 0 6px 24px rgba(0,0,0,.25); max-width: min(24rem, 94vw); }
+#setp label { display: block; margin: .35rem 0; } #setp select, #setp input[type=range] { margin-left: .4rem; vertical-align: middle; }
+#ovl { position: fixed; inset: 0; z-index: 35; pointer-events: none; mix-blend-mode: multiply; opacity: 0; }
+body.bw #lesson, body.bw #ctl { filter: grayscale(1) contrast(1.15); }
+/* 7+ solution steps on a wide screen: two columns, 1-6 down the left then the rest, so the class sees every step at once */
+@media (min-width: 1500px) { body:not(.board) .two.sol.many ol.steps { grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(var(--r), auto); } }
+@media (min-width: 700px) { body:not(.board) .step .work { white-space: nowrap; } }   /* r1: a working line stays whole; if it does not fit beside its name it moves under it */
+@media (min-width: 1500px) { body:not(.board) .two.sol.many .step .work { white-space: normal; } }   /* two step columns: a long working line may wrap inside its own box */
+
+/* ---------- CLASS BOARD VIEW (her card 20 Dec 16:51 "Yes, add board mode"; her rule: class board first) ----------
+   WHY: on the class board every screen must fit with NO scrolling and her board text size, like her slides.
+   HOW: each screen is a fixed 1280 x 720 CSS px stage (16:9), scaled by wf.js (--k) to fill the space between the top bar and the
+        bottom bar. 1rem = 18.7 px on the stage, so body text 1.15rem = 21.5 px = 16 pt on a 720-high slide (her board size).
+        The layout here does not use screen-width media rules (they are switched off with body:not(.board)), so a screen looks the
+        same on a 1280 laptop, a projector and a 1920 board. wf.js measures every screen; if it is too tall it tries, in order:
+        f1 (two step columns, smaller picture), f2/f3 (boards only: question text 16 pt, then her 15.5 pt floor), then a split of the
+        steps over two pages (pg1 / pg2, still one screen and the same clicks). Answer boxes are hidden (students-alone view only). */
+html.board { font-size: 18.7px; }
+body.board { overflow: hidden; }
+body.board main { position: relative; max-width: none; margin: 0; padding: 0; height: var(--ah, calc(100vh - 7rem)); overflow: hidden; }
+body.board section.scr { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform: translate(-50%, -50%) scale(var(--k, 1)); overflow: hidden;
+  background: #fff; padding: 8px 24px 6px; border-radius: 6px; box-shadow: 0 0 0 3px var(--navy); }
+body.board .tryrow, body.board .tryrow + .fb, body.board ol.starter input.ans, body.board .tools .timer + .note { display: none; }
+body.board .st h2 { font-size: 1.6rem; margin: 0; } body.board .st .sub { margin: 0 0 4px; font-size: 1.05rem; }
+body.board p, body.board li { font-size: 1.15rem; }
+body.board .tag { font-size: 1.05rem; } body.board .mark { font-size: 1.05rem; }
+body.board .qbar { margin: 4px 0 8px; padding: 4px 12px; } body.board .qbar p { font-size: 1.3rem; }
+body.board .two { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 14px; }
+body.board .two.sol { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+body.board ol.steps { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; gap: 5px; }
+body.board .step .work { white-space: nowrap; font-size: 1.2rem; }
+body.board .picwrap { max-width: none; padding: 4px; }
+/* r3 (final look N4): on the board a picture is drawn at the picture height --ph (grown while the screen fits), not at its file size */
+body.board .pi > .pic { width: calc(var(--ph, 400px) * var(--ar, 1)); max-width: 100%; height: auto; max-height: none; }
+body.board .answer { font-size: 1.3rem; padding: 4px 12px; margin: 6px 0 4px; } body.board .check, body.board .slip { margin: 4px 0; }
+body.board .turn { margin-top: 6px; padding: 4px 10px; }
+body.board .lr { grid-template-columns: 1fr 1fr; } body.board .grid2 { grid-template-columns: 1fr 1fr; }
+body.board .cards { gap: 10px; } body.board .card img.pic { width: calc(var(--cph, 190px) * var(--ar, 1)); max-width: 100%; height: auto; max-height: none; display: block; margin: 0 auto; }
+body.board .hero { padding: 150px 20px; }
+/* fit level 1: two step columns (1 to half down the left, the rest down the right), smaller pictures, tighter gaps */
+body.board section.scr.f1 ol.steps { grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(var(--r, 4), auto); }
+body.board section.scr.f1 .two { grid-template-columns: minmax(0, .7fr) minmax(0, 1.5fr); }
+body.board section.scr.f1 .two.sol { grid-template-columns: minmax(0, 1.9fr) minmax(0, .8fr); }
+body.board section.scr.f1 .step .work { white-space: normal; }
+body.board section.scr.f1 { --ph: 300px; --cph: 150px; --bh: 250px; }
+body.board section.scr.f1 .cards, body.board section.scr.f1 ol.opts { gap: 6px; } body.board section.scr.f1 .card { padding: 6px 10px; }
+/* boards: questions side by side (as her slides), picture under its question, buttons on the top line */
+body.board .bq { grid-template-columns: repeat(var(--nq, 3), minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+body.board .qcard { position: relative; padding: 6px 10px; }
+body.board .qcard .qhead { gap: 4px 6px; } body.board .qcard .qbtns button { padding: 0 10px; font-size: 1.05rem; }
+body.board .qcard .qbody { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+body.board .bq.n1 .qcard.haspic .qbody { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+body.board .qcard .qt { font-size: max(20.67px, calc(1.2rem * var(--qs, 1))); }
+body.board .qcard .bpic { max-height: var(--bh, 330px); max-width: 100%; width: auto; height: auto; }
+/* r3 (layout N2): an open Hint/Answer sits under the question text and the picture shrinks to make room: it never covers the picture */
+body.board .qcard .pop { margin: 2px 0 0; }
+body.board .qcard:has(.pop:not([hidden])) .qpic { min-height: 0; }
+body.board section.scr.f2 { --qs: .957; --bh: 230px; }   /* 21.33 px = 16 pt, her normal board size */
+body.board section.scr.f3 { --qs: .927; --bh: 200px; }   /* 20.67 px = 15.5 pt, her floor for a long real question */
+/* split over two pages (same screen, same clicks): pg1 = the first steps, pg2 = the rest with the answer */
+body.board section.scr.pg1 [data-pg="2"], body.board section.scr.pg2 [data-pg="1"] { display: none; }
+body.board section.scr.pg2 .more { display: block; } .more { display: none; color: var(--slate); font-size: 1rem; margin: 0 0 4px; }
+
+/* ---------- Settings panel: every control a 44 px row (brand rule, final look R2 #5); on a phone it opens under the top bar ---------- */
+#setp { font-size: 1.05rem; }
+#setp label { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin: .2rem 0; cursor: pointer; }
+#setp input[type=checkbox] { width: 28px; height: 28px; margin: 0; flex: none; }
+#setp select { font: inherit; min-height: 44px; padding: 0 .4rem; margin-left: auto; }
+#setp input[type=range] { height: 44px; flex: 1 1 8rem; margin-left: auto; }
+#setp p { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+/* split pages: two step columns only on the page that needs them (tc1 = page 1, tc2 = page 2) */
+body.board section.scr.pg1.tc1 ol.steps, body.board section.scr.pg2.tc2 ol.steps { grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(var(--r, 4), auto); }
+body.board section.scr.pg1.tc1 .two.sol, body.board section.scr.pg2.tc2 .two.sol { grid-template-columns: minmax(0, 1.9fr) minmax(0, .8fr); }
+body.board section.scr.pg1.tc1 .step .work, body.board section.scr.pg2.tc2 .step .work { white-space: normal; }
+/* r2 (final look 4, small board pictures): on a board screen the questions fill the stage and each picture fills ALL the room left
+   in its card (object-fit keeps its shape), so a picture is as big as the board allows, not capped by a fixed height */
+body.board section.scr.k-board { display: flex; flex-direction: column; }
+body.board section.scr.k-board > * { flex: none; }
+body.board section.scr.k-board .bq { flex: 1 1 0; min-height: 0; grid-auto-rows: minmax(0, 1fr); margin-bottom: 4px; }
+body.board .qcard { display: flex; flex-direction: column; min-height: 0; }
+body.board .qcard .qbody { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
+body.board .qcard .qmain { flex: none; }
+body.board .qcard .qpic { flex: 1 1 0; min-height: var(--bmin, 190px); display: flex; align-items: center; justify-content: center; }
+body.board .qcard .bpic { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; margin: 0; }
+body.board .bq.n1 .qcard .qbody { flex-direction: row; } body.board .bq.n1 .qcard .qmain { flex: 1 1 0; } body.board .bq.n1 .qcard .qpic { flex: 1.2 1 0; }
+body.board section.scr.f2 { --bmin: 170px; } body.board section.scr.f3 { --bmin: 150px; }
+body.board .qcard .qbody { align-items: stretch; } body.board .qcard .qpic { align-self: stretch; width: 100%; }
+body.board .bq.n1 .qcard .qpic { width: auto; }
+/* the picture fills its room exactly: the room comes from the card (flex), the picture is laid on it (absolute, object-fit) */
+body.board .qcard .qpic { position: relative; display: block; }
+body.board .qcard .qpic > .bpic { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; }
+
+/* r3 (final look N4): a wide picture with room under it gets a wider column on the board (set by wf.js fitOne when the screen still fits) */
+body.board section.scr.wp .two { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+body.board section.scr.wp .two.sol { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+body.board section.scr.pg2.wp2 .two.sol { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+body.board section.scr.pg2 .pi > .pic { width: calc(var(--ph2, var(--ph, 400px)) * var(--ar, 1)); }
