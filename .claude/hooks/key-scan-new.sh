@@ -2,7 +2,7 @@
 # Looks for keys in new commits only. This repo is too big to look through all of its history each time.
 # The full history was looked at once, on 25 Dec 2026, with the same rules. This keeps it covered from there.
 # It does no looking of its own: it hands each new commit to key-scan.sh, the shared file, as if it was about to be committed.
-# The same file sits in academic-resources and lessons.
+# The same file sits in our other big repo.
 # Use: key-scan-new.sh planted                 makes fake keys outside the repo and fails if one is missed
 #      key-scan-new.sh commits <new> <old>     looks at every commit that is in <new> and not in <old>
 # Exit 0 = nothing found, 1 = a key was found or a planted one was missed, 3 = NOT CHECKED.

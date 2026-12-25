@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Looks for keys with gitleaks (the free program, 8.30.1). GitHub runs it (leak-check.yml), and so does a commit on the PC.
-# The same file sits in hub, website, videos and skills. Change hub first, then copy it.
+# The same file sits in our other repos. Change the shared original first, then copy it.
 # Use: key-scan.sh planted   makes fake keys outside the repo and fails if one is missed
 #      key-scan.sh repo      looks at every saved version of every file, and at the files as they are now
 #      key-scan.sh staged    looks at what is about to be committed
