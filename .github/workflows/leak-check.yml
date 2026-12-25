@@ -1,0 +1,54 @@
+# Looks for keys and passwords in every new commit, on each push, and on each pull request from a copy of this repo.
+# Why here: a repo's locks and hooks don't run in cloud threads, so GitHub does the checking.
+# It uses the free gitleaks program itself, one exact version, and checks its fingerprint before running it.
+# Red on "Look for keys" = stop. Tell the owner the file name only. The owner changes the key first. Never hide it from the check.
+# Copied from the shared check in our other repos. Change key-scan.sh there first, then copy it. Only one word differs here: "the owner".
+# One thing is different: this repo is very big, so only new commits are looked at. The full history was looked at once, on 25 Dec 2026.
+name: Check for keys
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read        # it only reads the code; it can't change, publish or deploy anything
+
+jobs:
+  keys:
+    # A pull request from this repo's own branch was already looked at when it was pushed
+    if: (github.event_name == 'push' && !github.event.deleted) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1        # v7.0.1
+        with:
+          fetch-depth: 0              # the full list of commits
+          filter: blob:none           # but no files yet: git gets only the changed ones, when they are looked at
+          sparse-checkout: .claude/hooks
+          persist-credentials: false
+      - name: Get gitleaks and check its fingerprint
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb        # from the maker's own checksums file, checked 25 Dec 2026
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfL --retry 3 -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "${SHA256}  gitleaks.tar.gz" | sha256sum --check --strict
+          mkdir gitleaks-bin && tar -xzf gitleaks.tar.gz -C gitleaks-bin gitleaks
+          echo "GITLEAKS=$RUNNER_TEMP/gitleaks-bin/gitleaks" >> "$GITHUB_ENV"
+      - name: Plant fake keys (made now, outside the repo) and make sure they are caught
+        run: |
+          bash .claude/hooks/key-scan.sh planted
+          bash .claude/hooks/key-scan-new.sh planted
+      - name: Look for keys
+        env:
+          TOKEN: ${{ github.token }}                     # GitHub's own read-only pass for this run, so git can get the changed files
+          BEFORE: ${{ github.event.before }}             # where main was before this push
+          MAIN: ${{ github.event.repository.default_branch }}
+        run: |
+          # A push to main: look at what this push added. Anything else: look at what main does not have yet.
+          if [ "$GITHUB_REF" = "refs/heads/$MAIN" ]; then old="$BEFORE"; else old="origin/$MAIN"; fi
+          pass="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          echo "::add-mask::$pass"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $pass"
+          bash .claude/hooks/key-scan-new.sh commits "$GITHUB_SHA" "$old"
