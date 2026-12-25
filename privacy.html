@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- Privacy page: what the lessons and Podium save on this device, and one button to clear each.
+     Same look as the front page. If a lesson or Podium starts to save something new, change the words AND the lists in the script. -->
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your privacy | MathsByHasan</title>
+<style>
+@font-face{font-family:Carlito;src:url(fonts/Carlito-Regular.ttf)}
+@font-face{font-family:Carlito;font-weight:700;src:url(fonts/Carlito-Bold.ttf)}
+html,body{margin:0;background:#fff;color:#1B2A4A;font-family:Carlito,Calibri,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 20px 64px;font-size:22px;line-height:1.45}
+h1{font-size:clamp(44px,9vw,72px);line-height:1.05;margin:16px 0 20px}
+h2{font-size:30px;line-height:1.2;margin:0 0 8px}
+p{margin:0 0 12px}
+section{margin:28px 0 0;padding:22px 22px 24px;border-radius:24px;background:#F8FAFC;border-left:12px solid var(--c)}
+button{font:700 22px/1.25 Carlito,Calibri,system-ui,sans-serif;color:#1B2A4A;background:var(--c);border:0;border-radius:16px;min-height:60px;padding:12px 24px;margin-top:8px;cursor:pointer}
+.msg{margin:14px 0 0;font-weight:700}.msg:empty{display:none}
+a{color:#1B2A4A}
+.back{display:inline-block;font-weight:700;padding:10px 0}
+.date{margin-top:28px;color:#475569}
+a:focus-visible,button:focus-visible{outline:5px solid #1B2A4A;outline-offset:4px}
+</style></head><body><main>
+<a class="back" href="./">Back to the lessons</a>
+<h1>Your privacy</h1>
+<p>You don't need an account. We don't ask for your name.</p>
+
+<section style="--c:#74B0FF"><h2>Lessons</h2>
+<p><b>What is saved:</b> the marks you type, your colours and your text size.</p>
+<p>They stay on this device, in this browser. They are not sent to us. We save them so they are there when you come back.</p>
+<p><b>Shared computer?</b> The next person can see them. Press the button to clear them.</p>
+<button type="button" id="clearLessons">Clear my marks and settings</button>
+<p class="msg" id="msgLessons" role="status"></p></section>
+
+<section style="--c:#FF845E"><h2>Podium (for teachers)</h2>
+<p>Class names, group names, topics and marks also stay on this device.</p>
+<p>Please don't type students' names.</p>
+<button type="button" id="clearPodium">Clear Podium</button>
+<p class="msg" id="msgPodium" role="status"></p></section>
+
+<section style="--c:#14BBA6"><h2>This website</h2>
+<p>We use no cookies, no adverts and no trackers.</p>
+<p>GitHub hosts this site. It records the internet address (IP address) of visitors to keep the site safe.</p>
+<p><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a></p></section>
+
+<p class="date">Last changed: 25 December 2026</p>
+</main>
+<script>
+/* What each button clears. Lessons: marks (wf-marks-<page>) and settings (wf_...), and 3 names that older lessons used. */
+var LESSON=[/^wf-marks-/,/^wf_/,/^wf-(mode|set)$/,/^mbh-lesson-settings$/], PODIUM=[/^scoreboard-v3$/];
+/* saved(list): in: name patterns; out: the saved names that match; why: each button must touch only its own things */
+function saved(list){return Object.keys(localStorage).filter(function(k){return list.some(function(r){return r.test(k)})})}
+/* clear(list, box, done): removes the matching things, looks again, and says what really happened.
+   sure = a question to ask first, only when there is something to lose. */
+function clear(list,box,done,sure){
+  var out=document.getElementById(box);out.textContent='';
+  try{
+    var k=saved(list);
+    if(!k.length){out.textContent='Nothing is saved here.';return}
+    if(sure&&!confirm(sure)){out.textContent='Nothing was cleared.';return}
+    k.forEach(function(n){localStorage.removeItem(n)});
+    out.textContent=saved(list).length?'That did not work. Please try again.':done;
+  }catch(e){out.textContent='This browser does not let us look at what is saved. You can clear it in the browser settings.'}
+}
+document.getElementById('clearLessons').onclick=function(){clear(LESSON,'msgLessons','Done. Your marks and settings are cleared. On a shared computer, close the browser too.')};
+document.getElementById('clearPodium').onclick=function(){clear(PODIUM,'msgPodium','Done. Podium is cleared.','Are you sure? This deletes every Podium class, group and mark on this device. You cannot get them back. To keep a copy, press Cancel, then use Backup in Podium.')};
+</script></body></html>

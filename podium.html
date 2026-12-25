@@ -55,8 +55,11 @@ button,select,input{font-family:inherit}button{cursor:pointer;border:0;border-ra
 .team.many{height:auto;min-height:0}
 .many .qt{padding:5px 0;font-size:15px}.many .qs{gap:3px}.many .nm{font-size:20px}
 .hb{background:#dfe5f0;color:var(--navy);font-weight:700;padding:9px 16px;font-size:16px}
+.priv{position:fixed;right:10px;bottom:8px;z-index:4;background:var(--navy);color:#fff;font-size:15px;font-weight:700;padding:9px 14px;border-radius:10px;text-decoration:none}
+.priv:focus-visible{outline:3px solid #F4B400;outline-offset:2px}
 </style></head><body>
 <div id="stage"><div class="title" id="ttl"></div><div class="body" id="body"></div><div class="foot"></div><div class="nav" id="nav"></div></div>
+<a class="priv" href="privacy.html">Privacy</a>
 <input type="file" id="file" accept=".json" hidden>
 <script>
 
@@ -132,5 +135,8 @@ function draw(){
 document.getElementById("file").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var x=JSON.parse(r.result);if(x.classes){snap();S=x;save();draw()}else alert("That is not a scoreboard backup.")}catch(er){alert("Could not read that file.")}};r.readAsText(f)};
 var h=(location.hash||"").slice(1);if(h in H)cur=H[h];
 addEventListener("hashchange",function(){var h=(location.hash||"").slice(1);if(h in H&&H[h]!=cur){cur=H[h];draw()}});
+/* Podium was cleared on the Privacy page (in another tab, or before pressing Back): load again, or the next tap would save the old marks back */
+addEventListener("storage",function(e){if((e.key===KEY||e.key===null)&&e.newValue===null)location.reload()});
+addEventListener("pageshow",function(e){if(e.persisted&&!localStorage.getItem(KEY))location.reload()});
 draw();
 </script></body></html>
