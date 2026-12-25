@@ -18,6 +18,8 @@ commits() {
   local new="$1" old="$2" list c parent got result=0
   git cat-file -e "$new^{commit}" 2>/dev/null || not_checked "the new commit is not here."
   git cat-file -e "$old^{commit}" 2>/dev/null || not_checked "the commit to start from is not here."
+  # The same rule as key-scan.sh: a .gitleaksignore file can hide a key. Looked for in the commit itself, because the side folder is empty
+  [ -z "$(git ls-tree --name-only "$new" .gitleaksignore)" ] || not_checked "a .gitleaksignore file can hide a key. Take it out."
   [ "$(git rev-parse --is-shallow-repository)" = false ] || not_checked "the list of commits is cut short."
   list="$(git rev-list --reverse "$new" --not "$old")" || not_checked "git could not list the commits."
   [ -n "$list" ] || { echo "No new commits."; return 0; }
@@ -75,6 +77,10 @@ planted() {
     && echo main > "$dir/m.md" && g add . && g commit -qm main && g merge -q --no-commit side >/dev/null 2>&1 \
     && echo "k = $fake" > "$dir/d.txt" && g add . && g commit -qm merge || exit 3
   try "$base" 1 "a key added inside a merge is caught"
+  g rm -q d.txt && g commit -qm clean && base="$(g rev-parse HEAD)" && echo "k = $fake" > "$dir/e.txt" && echo x > "$dir/.gitleaksignore" && g add . && g commit -qm ignore || exit 3
+  try "$base" 3 "a fake key beside a .gitleaksignore file is not passed"
+  g rm -q e.txt && g commit -qm "only the ignore file" || exit 3
+  try HEAD~1 3 "a .gitleaksignore file on its own is refused"
   try 0000000000000000000000000000000000000000 3 "a missing start is NOT CHECKED, not clean"
   return "$missed"
 }
